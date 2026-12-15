@@ -3,29 +3,34 @@
 @section('titulo', $item->nome)
 
 @section('conteudo')
-    <div class="card" style="max-width: 720px;">
-        <div class="topo">
-            <h2 style="margin: 0;">{{ $item->nome }}</h2>
+    <div class="panel-box" style="max-width: 760px;">
+        <div class="panel-header">
+            <h2>{{ $item->nome }}</h2>
             <x-badge-status :status="$item->ativo ? 'ATIVO' : 'INATIVO'" />
         </div>
 
-        <p>{{ $item->descricao }}</p>
-        <p><span class="muted">Tipo:</span> {{ $item->ehServico() ? 'Serviço' : 'Produto' }}</p>
-        <p><span class="muted">Categoria:</span> {{ $item->categoria->nome }}</p>
-        <p><span class="muted">Preço:</span> <x-dinheiro :valor="$item->preco" /></p>
-        @if($item->ehServico())
-            <p><span class="muted">Duração estimada:</span> {{ $item->duracao_minutos }} minutos</p>
-        @else
-            <p><span class="muted">Estoque:</span> {{ $item->estoque }} unidades</p>
-        @endif
+        <p style="margin-bottom: 1rem;">{{ $item->descricao }}</p>
 
-        <a href="{{ route('catalogo.edit', $item) }}" class="btn">Editar</a>
-        <a href="{{ route('catalogo.index') }}" class="btn btn-cinza">Voltar</a>
-        <form method="POST" action="{{ route('catalogo.destroy', $item) }}" style="display: inline;"
-              onsubmit="return confirm('Excluir este item do catálogo?');">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="btn btn-cinza">Excluir</button>
-        </form>
+        <div class="form-grid" style="margin-bottom: 1.5rem;">
+            <p><strong>Tipo:</strong> {{ $item->ehServico() ? 'Serviço' : 'Produto' }}</p>
+            <p><strong>Categoria:</strong> {{ $item->categoria->nome }}</p>
+            <p><strong>Preço:</strong> <x-dinheiro :valor="$item->preco" /></p>
+            @if($item->ehServico())
+                <p><strong>Duração estimada:</strong> {{ $item->duracao_minutos }} minutos</p>
+            @else
+                <p><strong>Estoque:</strong> {{ $item->estoque }} unidades</p>
+            @endif
+        </div>
+
+        <div style="display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center;">
+            <a href="{{ route('catalogo.edit', $item) }}" class="btn btn-primary">Editar</a>
+            <a href="{{ route('catalogo.index') }}" class="btn btn-secondary">Voltar</a>
+            <form method="POST" action="{{ route('catalogo.destroy', $item) }}" style="display: inline;"
+                  onsubmit="return confirm('Excluir este item do catálogo?');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-secondary">Excluir</button>
+            </form>
+        </div>
     </div>
 @endsection

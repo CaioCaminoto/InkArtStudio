@@ -58,9 +58,12 @@ final class Item extends Model {
 
     // escopo dos filtros do catalogo (tipo, categoria e busca por nome)
     public function scopeFiltrar(Builder $query, array $filtros): Builder {
+        $operador = $query->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+        $busca = trim((string) ($filtros['busca'] ?? ''));
+
         return $query
             ->when($filtros['tipo'] ?? null, fn (Builder $q, $tipo) => $q->where('tipo', $tipo))
             ->when($filtros['categoria_id'] ?? null, fn (Builder $q, $id) => $q->where('categoria_id', $id))
-            ->when($filtros['busca'] ?? null, fn (Builder $q, $busca) => $q->where('nome', 'ilike', "%{$busca}%"));
+            ->when($busca !== '', fn (Builder $q) => $q->where('nome', $operador, "%{$busca}%"));
     }
 }

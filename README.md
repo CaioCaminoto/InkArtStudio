@@ -97,19 +97,6 @@ Todas as telas, menos o login, são protegidas pelo middleware `auth`.
 
 Para ver todas as rotas: `php artisan route:list --except-vendor`
 
-### Para a Camille (front-end)
-
-As telas acima são uma **base funcionando**, com visual simples. O visual é todo seu: pode mudar ou refazer à vontade.
-
-- **Pode mexer em tudo** dentro de `resources/views` (layout, cores, imagens, componentes) e em `public/` (CSS, JS, imagens).
-- **Precisa manter**, para não quebrar o back-end:
-  - o `@csrf` dentro de todo `<form>`;
-  - o `name` dos campos (`nome`, `cpf`, `itens[ID]`…);
-  - o `@method('PUT')` / `@method('PATCH')` dos formulários de edição;
-  - o `@error` para mostrar as mensagens de validação;
-  - os nomes dos arquivos (o controller chama `view('clientes.index')` → `resources/views/clientes/index.blade.php`).
-- **Mostrar dados sempre com `{{ }}`**. Nunca use `{!! !!}`, porque é ele que protege contra XSS.
-
 ## 5. API REST
 
 Todas as rotas começam com `/api` e respondem em JSON, usando **API Resources**.

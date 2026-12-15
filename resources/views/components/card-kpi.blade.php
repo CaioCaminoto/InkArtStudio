@@ -1,6 +1,6 @@
-@props(['titulo', 'valor', 'cor' => '#fb7185'])
+@props(['titulo', 'valor', 'cor' => '#25281e'])
 
-<div style="background: #18181b; padding: 18px; border-radius: 8px; border: 1px solid #27272a; text-align: center;">
-    <span style="font-size: 0.75rem; color: #a1a1aa; text-transform: uppercase; font-weight: bold; letter-spacing: 0.05em;">{{ $titulo }}</span>
-    <strong style="display: block; font-size: 1.9rem; color: {{ $cor }}; margin-top: 8px;">{{ $valor }}</strong>
+<div style="background: #f6f1e9; padding: 1.15rem; border: 1px solid #d6ccbc; text-align: center; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);">
+    <span style="font-size: 0.68rem; color: #6b645c; text-transform: uppercase; font-weight: 600; letter-spacing: 1.5px;">{{ $titulo }}</span>
+    <strong style="display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2rem; color: {{ $cor }}; margin-top: 0.4rem;">{{ $valor }}</strong>
 </div>

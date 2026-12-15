@@ -3,53 +3,103 @@
 @section('titulo', $cliente->nome)
 
 @section('conteudo')
-    <div class="card">
-        <div class="topo">
-            <h2 style="margin: 0;">{{ $cliente->nome }}</h2>
+    <div class="panel-box">
+        <div class="panel-header">
             <div>
-                <a href="{{ route('agendamentos.create', ['cliente_id' => $cliente->id]) }}" class="btn">+ Agendar sessão</a>
-                <a href="{{ route('clientes.edit', $cliente) }}" class="btn btn-cinza">Editar</a>
+                <h2>{{ $cliente->nome }}</h2>
+                <span class="helper-text">Ficha cadastral do cliente (+18)</span>
+            </div>
+
+            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
+                <a href="{{ route('agendamentos.create', ['cliente_id' => $cliente->id]) }}" class="btn btn-primary">+ Agendar sessão</a>
+                <a href="{{ route('clientes.edit', $cliente) }}" class="btn btn-secondary">Editar</a>
+                <a href="{{ route('clientes.index') }}" class="btn btn-secondary">Voltar</a>
+
                 <form method="POST" action="{{ route('clientes.destroy', $cliente) }}" style="display: inline;"
                       onsubmit="return confirm('Excluir este cliente?');">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn btn-cinza">Excluir</button>
+                    <button type="submit" class="btn btn-secondary" style="border-color: var(--accent-red); color: var(--accent-red);">
+                        Excluir
+                    </button>
                 </form>
             </div>
         </div>
 
-        <div class="grid-2" style="margin-top: 18px;">
-            <p><span class="muted">CPF:</span> {{ $cliente->cpf }}</p>
-            <p><span class="muted">Nascimento:</span> {{ $cliente->data_nascimento->format('d/m/Y') }} ({{ $cliente->idade() }} anos)</p>
-            <p><span class="muted">Telefone:</span> {{ $cliente->telefone }}</p>
-            <p><span class="muted">E-mail:</span> {{ $cliente->email ?? '—' }}</p>
+        <div class="form-grid" style="margin-top: 1rem;">
+            <div class="form-group">
+                <label>CPF</label>
+                <p style="font-size: 0.95rem; color: var(--text-dark);">{{ $cliente->cpf }}</p>
+            </div>
+
+            <div class="form-group">
+                <label>Data de nascimento</label>
+                <p style="font-size: 0.95rem; color: var(--text-dark);">
+                    {{ optional($cliente->data_nascimento)->format('d/m/Y') ?? '—' }} ({{ $cliente->idade() }} anos)
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label>Telefone / WhatsApp</label>
+                <p style="font-size: 0.95rem; color: var(--text-dark);">{{ $cliente->telefone }}</p>
+            </div>
+
+            <div class="form-group">
+                <label>E-mail</label>
+                <p style="font-size: 0.95rem; color: var(--text-dark);">{{ $cliente->email ?? '—' }}</p>
+            </div>
         </div>
 
-        @if($cliente->alergias)
-            <x-alert tipo="erro"><strong>Alergias:</strong> {{ $cliente->alergias }}</x-alert>
-        @else
-            <p class="muted">Nenhuma alergia registrada.</p>
-        @endif
+        <div style="margin-top: 0.5rem;">
+            @if($cliente->alergias)
+                <x-alert tipo="erro">
+                    <strong>Atenção — Alergias registradas:</strong> {{ $cliente->alergias }}
+                </x-alert>
+            @else
+                <p class="helper-text" style="color: #4a4641;">Nenhuma alergia registrada.</p>
+            @endif
+        </div>
     </div>
 
-    <div class="card">
-        <h3 style="margin-top: 0;">Histórico de sessões</h3>
-        <table>
-            <thead>
-                <tr><th>Data</th><th>Itens</th><th>Status</th><th class="direita">Total</th></tr>
-            </thead>
-            <tbody>
-                @forelse($agendamentos as $agendamento)
+    <div class="panel-box">
+        <div class="panel-header">
+            <h2 style="font-size: 1.45rem;">Histórico de sessões</h2>
+            <span class="helper-text">{{ $agendamentos->count() }} {{ $agendamentos->count() === 1 ? 'sessão registrada' : 'sessões registradas' }}</span>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
                     <tr>
-                        <td><a href="{{ route('agendamentos.show', $agendamento) }}" style="color: #fb7185;">{{ $agendamento->inicio->format('d/m/Y H:i') }}</a></td>
-                        <td>{{ $agendamento->itens->pluck('nome')->join(', ') }}</td>
-                        <td><x-badge-status :status="$agendamento->status" /></td>
-                        <td class="direita"><x-dinheiro :valor="$agendamento->valor_total" /></td>
+                        <th>Data e Horário</th>
+                        <th>Itens / Procedimentos</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Total</th>
                     </tr>
-                @empty
-                    <tr><td colspan="4" class="muted">Este cliente ainda não tem sessões.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @forelse($agendamentos as $agendamento)
+                        <tr>
+                            <td>
+                                <a href="{{ route('agendamentos.show', $agendamento) }}" style="color: var(--accent-red); font-weight: 600; text-decoration: none;">
+                                    {{ optional($agendamento->inicio)->format('d/m/Y H:i') ?? '—' }}
+                                </a>
+                            </td>
+                            <td>{{ $agendamento->itens->pluck('nome')->join(', ') ?: '—' }}</td>
+                            <td><x-badge-status :status="$agendamento->status" /></td>
+                            <td style="text-align: right; font-weight: 600;">
+                                <x-dinheiro :valor="$agendamento->valor_total" />
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="helper-text" style="text-align: center; padding: 1.5rem;">
+                                Este cliente ainda não tem sessões registradas.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 @endsection

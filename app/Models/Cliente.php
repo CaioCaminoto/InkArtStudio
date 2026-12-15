@@ -41,13 +41,18 @@ final class Cliente extends Model {
 
     // escopo da busca: procura por nome ou cpf
     public function scopeBusca(Builder $query, ?string $termo): Builder {
-        if (! $termo) {
+        $termo = trim((string) $termo);
+
+        if ($termo === '') {
             return $query;
         }
 
-        return $query->where(function (Builder $q) use ($termo) {
-            $q->where('nome', 'ilike', "%{$termo}%")
-                ->orWhere('cpf', 'like', "%{$termo}%");
+        $operador = $query->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+        $like = "%{$termo}%";
+
+        return $query->where(function (Builder $q) use ($operador, $like) {
+            $q->where('nome', $operador, $like)
+                ->orWhere('cpf', 'like', $like);
         });
     }
 }
