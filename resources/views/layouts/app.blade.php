@@ -73,6 +73,9 @@
         </nav>
     </header>
 
+    {{-- faixa de largura total (opcional): a tela inicial usa para as fotos --}}
+    @yield('faixa_topo')
+
     <main class="container">
         {{-- mensagens que o controller manda com ->with('sucesso') ou ->with('erro') --}}
         @if(session('sucesso'))
@@ -84,6 +87,9 @@
 
         @yield('conteudo')
     </main>
+
+    {{-- outra faixa de largura total (opcional): a bancada da tela inicial --}}
+    @yield('faixa_baixo')
 
     <footer>
         INKART STUDIO — TATUAGEM &amp; BODY PIERCING | PROJETO INTEGRADOR SENAI-SP

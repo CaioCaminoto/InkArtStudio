@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Agendamento;
+use App\Models\Categoria;
 use App\Models\Cliente;
 use App\Models\Item;
 use Illuminate\View\View;
@@ -14,12 +15,7 @@ final class PainelController extends Controller
 {
     public function index(): View
     {
-        $totais = [
-            'clientes' => Cliente::count(),
-            'itens_ativos' => Item::ativos()->count(),
-            'pendentes' => Agendamento::where('status', Agendamento::PENDENTE)->count(),
-            'confirmados' => Agendamento::where('status', Agendamento::CONFIRMADO)->count(),
-        ];
+        $totais = $this->totais();
 
         // proximas sessoes (com o cliente junto: eager loading, sem N+1)
         $proximos = Agendamento::with('cliente')
@@ -29,6 +25,20 @@ final class PainelController extends Controller
             ->take(5)
             ->get();
 
-        return view('painel.index', compact('totais', 'proximos'));
+        // id de cada categoria pelo nome, pros atalhos do catalogo (ex.: Tatuagem => 1)
+        $categorias = Categoria::pluck('id', 'nome');
+
+        return view('painel.index', compact('totais', 'proximos', 'categorias'));
+    }
+
+    // os 4 numeros dos cards do topo
+    private function totais(): array
+    {
+        return [
+            'clientes' => Cliente::count(),
+            'itens_ativos' => Item::ativos()->count(),
+            'pendentes' => Agendamento::where('status', Agendamento::PENDENTE)->count(),
+            'confirmados' => Agendamento::where('status', Agendamento::CONFIRMADO)->count(),
+        ];
     }
 }
