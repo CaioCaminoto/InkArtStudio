@@ -35,7 +35,6 @@
             <table>
                 <thead>
                     <tr>
-                        <th>#</th>
                         <th>Data</th>
                         <th>Horário</th>
                         <th>Cliente</th>
@@ -48,7 +47,6 @@
                 <tbody>
                     @forelse($agendamentos as $agendamento)
                         <tr>
-                            <td>{{ $agendamento->id }}</td>
                             <td>{{ $agendamento->inicio->format('d/m/Y') }}</td>
                             <td>{{ $agendamento->inicio->format('H:i') }} – {{ $agendamento->fim->format('H:i') }}</td>
                             <td>{{ $agendamento->cliente->nome }}</td>
@@ -61,7 +59,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="helper-text">Nenhum agendamento encontrado.</td>
+                            <td colspan="7" class="helper-text">Nenhum agendamento encontrado.</td>
                         </tr>
                     @endforelse
                 </tbody>

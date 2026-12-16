@@ -63,4 +63,14 @@ final class Agendamento extends Model {
     public function scopeNoIntervalo(Builder $query, $inicio, $fim): Builder {
         return $query->where('inicio', '<', $fim)->where('fim', '>', $inicio);
     }
+
+    // escopo: ordem da agenda -> de hoje em diante primeiro (mais perto no topo),
+    // depois as que ja passaram (mais recente primeiro)
+    public function scopeOrdemDaAgenda(Builder $query): Builder {
+        $hoje = now()->startOfDay();
+
+        return $query->orderByRaw('case when inicio >= ? then 0 else 1 end', [$hoje])
+            ->orderByRaw('case when inicio >= ? then inicio end asc', [$hoje])
+            ->orderByDesc('inicio');
+    }
 }

@@ -28,7 +28,7 @@ final class AgendamentoController extends Controller
             ->withCount('itens')
             ->when($request->query('status'), fn ($q, $status) => $q->where('status', $status))
             ->when($request->query('data'), fn ($q, $data) => $q->whereDate('inicio', $data))
-            ->orderByDesc('inicio')
+            ->ordemDaAgenda()
             ->paginate(10)
             ->withQueryString();
 

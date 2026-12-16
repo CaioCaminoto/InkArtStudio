@@ -29,7 +29,7 @@ final class AgendamentoController extends Controller
         $agendamentos = Agendamento::with(['cliente', 'itens'])
             ->when($request->query('status'), fn ($q, $status) => $q->where('status', $status))
             ->when($request->query('data'), fn ($q, $data) => $q->whereDate('inicio', $data))
-            ->orderByDesc('inicio')
+            ->ordemDaAgenda()
             ->paginate(10);
 
         return AgendamentoResource::collection($agendamentos);
