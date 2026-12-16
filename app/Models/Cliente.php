@@ -49,10 +49,16 @@ final class Cliente extends Model {
 
         $operador = $query->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
         $like = "%{$termo}%";
+        // so os numeros do que foi digitado: acha o CPF com ou sem ponto e traco
+        $numeros = preg_replace('/\D/', '', $termo);
 
-        return $query->where(function (Builder $q) use ($operador, $like) {
+        return $query->where(function (Builder $q) use ($operador, $like, $numeros) {
             $q->where('nome', $operador, $like)
                 ->orWhere('cpf', 'like', $like);
+
+            if ($numeros !== '') {
+                $q->orWhereRaw("replace(replace(cpf, '.', ''), '-', '') like ?", ["%{$numeros}%"]);
+            }
         });
     }
 }
